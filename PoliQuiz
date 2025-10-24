@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Political Personality Quiz</title>
+<style>
+  :root {
+    --blue: #007bff;
+    --light-blue: #e7f0ff;
+    --gray: #666;
+  }
+
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f7f9fb;
+    color: #222;
+    margin: 0;
+    padding: 0;
+  }
+
+  .quiz-container {
+    max-width: 700px;
+    background: #fff;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--blue);
+    font-size: 1.6em;
+    margin-bottom: 0.4em;
+  }
+
+  p.description {
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.95em;
+    margin-bottom: 1em;
+  }
+
+  .question {
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+
+  .question p {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .question a {
+    font-weight: normal;
+    font-size: 0.85em;
+    margin-left: 8px;
+    text-decoration: underline;
+    color: var(--blue);
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .options label {
+    flex: 1 1 calc(50% - 10px);
+    background: var(--light-blue);
+    color: #000;
+    padding: 10px 8px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .options input {
+    display: none;
+  }
+
+  .options input:checked + span {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 1.1em;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background: #0056b3;
+  }
+
+  .result {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 1.1em;
+    padding: 14px;
+    background: #eef6ff;
+    border-radius: 10px;
+    display: none;
+  }
+
+  .emoji {
+    font-size: 1.6em;
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    .quiz-container {
+      padding: 14px;
+      margin: 10px;
+    }
+
+    .options label {
+      flex: 1 1 100%;
+      font-size: 0.95em;
+      padding: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>🧭 What’s Your Political Personality?</h1>
+  <p class="description">Answer honestly — there are no right or wrong answers.</p>
+  <form id="quizForm"></form>
+  <button type="button" onclick="calculateScore()">See My Result</button>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  { text: "It’s more important to reward hard work than to make sure no one is left behind.", key: "C", link: "https://www.britannica.com/topic/equality" },
+  { text: "People generally get what they deserve in life.", key: "C", link: "https://www.pewresearch.org/fact-tank/2019/06/04/americans-view-on-social-mobility/" },
+  { text: "When someone struggles financially, it’s usually due to circumstances beyond their control.", key: "L", link: "https://www.britannica.com/topic/poverty-sociology" },
+  { text: "Government programs often create as many problems as they solve.", key: "C", link: "https://www.britannica.com/topic/government-program" },
+  { text: "The gap between rich and poor is a serious threat to our country’s stability.", key: "L", link: "https://www.pewresearch.org/social-trends/2020/01/09/trends-in-income-and-wealth-inequality/" },
+  { text: "Business owners should have more freedom from government oversight.", key: "C", link: "https://www.britannica.com/topic/business" },
+  { text: "Workers today have less power than they should.", key: "L", link: "https://www.britannica.com/topic/labor-union" },
+  { text: "Taxes are mostly a way for the government to waste money that people could spend better themselves.", key: "C", link: "https://www.britannica.com/topic/tax" },
+  { text: "Schools should emphasize discipline and respect for authority.", key: "C", link: "https://www.britannica.com/topic/education" },
+  { text: "People should be free to live however they want, even if others strongly disagree.", key: "L", link: "https://www.britannica.com/topic/liberty" },
+  { text: "Society has gone too far in accepting new social norms.", key: "C", link: "https://www.britannica.com/topic/social-norm" },
+  { text: "Traditions exist for a reason, and we lose something important when we abandon them.", key: "C", link: "https://www.britannica.com/topic/tradition" },
+  { text: "Local communities should make most of their own decisions without interference from higher levels of government.", key: "C", link: "https://www.britannica.com/topic/community" },
+  { text: "It’s important that children learn to be proud of their country.", key: "C", link: "https://www.britannica.com/topic/patriotism" },
+  { text: "We have a moral duty to help those who come here seeking a better life.", key: "L", link: "https://www.britannica.com/topic/immigration" },
+  { text: "People in other countries should take care of their own problems before asking for our help.", key: "C", link: "https://www.britannica.com/topic/foreign-policy" },
+  { text: "A strong military is the best way to keep peace.", key: "C", link: "https://www.britannica.com/topic/military" },
+  { text: "Freedom sometimes has to be limited to maintain order and safety.", key: "C", link: "https://www.britannica.com/topic/liberty" },
+  { text: "Police departments generally treat people fairly.", key: "C", link: "https://www.britannica.com/topic/police" },
+  { text: "People are too quick to see discrimination where it doesn’t really exist.", key: "C", link: "https://www.britannica.com/topic/discrimination" },
+  { text: "Rapid social change usually causes more harm than good.", key: "C", link: "https://www.britannica.com/topic/social-change" },
+  { text: "When rules or traditions seem outdated, we should replace them quickly.", key: "L", link: "https://www.britannica.com/topic/reform" },
+  { text: "Most of society’s progress comes from questioning authority.", key: "L", link: "https://www.britannica.com/topic/authority" },
+  { text: "We need more leaders who challenge the system, not more who work within it.", key: "L", link: "https://www.britannica.com/topic/leadership" }
+];
+
+const form = document.getElementById("quizForm");
+
+questions.forEach((q, i) => {
+  const div = document.createElement("div");
+  div.className = "question";
+  div.innerHTML = `
+    <p>${i + 1}. ${q.text} <a href="${q.link}" target="_blank">Learn more</a></p>
+    <div class="options">
+      ${["Strongly Disagree","Disagree","Neutral","Agree","Strongly Agree"].map((label, idx) => `
+        <label>
+          <input type="radio" name="q${i}" value="${idx+1}" />
+          <span>${label}</span>
+        </label>`).join("")}
+    </div>
+  `;
+  form.appendChild(div);
+});
+
+function calculateScore() {
+  let total = 0, count = 0;
+  questions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    if (selected) {
+      let val = parseInt(selected.value);
+      if (q.key === "L") val = 6 - val;
+      total += val;
+      count++;
+    }
+  });
+
+  if (count < questions.length) {
+    alert("Please answer all questions before viewing your result.");
+    return;
+  }
+
+  const score = (total / (questions.length * 5)) * 100;
+  const resultDiv = document.getElementById("result");
+  let text = "";
+
+  if (score <= 33) {
+    text = '<span class="emoji">🌊</span><strong>Progressive Idealist</strong><br>You lean toward equality, reform, and open social change.<br><em>Generally aligns with the Democratic Party / Progressive movements.</em>';
+  } else if (score <= 66) {
+    text = '<span class="emoji">⚖️</span><strong>Centrist Pragmatist</strong><br>You balance personal freedom with practicality and tradition.<br><em>Generally aligns with Moderate Democrats or Independents.</em>';
+  } else {
+    text = '<span class="emoji">🦅</span><strong>Traditional Individualist</strong><br>You value order, responsibility, and gradual change over rapid reform.<br><em>Generally aligns with the Republican Party / Conservative movements.</em>';
+  }
+
+  resultDiv.innerHTML = text;
+  resultDiv.style.display = "block";
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
